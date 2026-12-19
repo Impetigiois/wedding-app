@@ -39,6 +39,7 @@ button{cursor:pointer}
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16.5 4.5a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L9 18z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10zM17 9.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -73,9 +74,11 @@ button{cursor:pointer}
   <header class="top">
     <div class="mono" aria-hidden="true">S&amp;D</div>
     <h1>Sam &amp; David<small>Mexico, February 27, 2027</small></h1>
-    <button class="role" id="roleBtn" data-a="host" aria-pressed="false"><i></i><span id="roleTxt">Guest view</span></button>
+    <button class="bell" id="bellBtn" data-a="updates" aria-label="Updates from Sam and David"><svg aria-hidden="true"><use href="#i-bell"/></svg><span class="dot" id="bellDot" hidden></span></button>
+    <button class="role" id="roleBtn" data-a="host" aria-pressed="false"><i></i><span id="roleTxt">Guest</span></button>
   </header>
   <div class="hostbar" id="hostbar" hidden>Host view. You can edit the schedule, post updates and review photos.</div>
+  <div class="push" id="push" role="status" hidden><svg aria-hidden="true"><use href="#i-horn"/></svg><p id="pushTxt"></p><button data-a="viewUpd">View</button><button data-a="dismissPush" aria-label="Dismiss notification"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <main id="main">
     <section class="view" id="v-home"></section>
     <section class="view" id="v-schedule" hidden></section>
@@ -88,6 +91,7 @@ button{cursor:pointer}
 
 <dialog id="sheet"><form id="evForm" method="dialog"></form></dialog>
 <dialog id="lightbox"><div id="lbBody"></div></dialog>
+<dialog id="updates"><div id="updBody"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <style>
@@ -235,6 +239,36 @@ textarea.in{min-height:92px;resize:vertical}
 .idea b{font-weight:500;color:var(--slate-deep);display:block}
 .idea span{font-size:14px;color:var(--muted)}
 
+/* Updates, push banner, composer */
+.bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--slate-deep);flex:none}
+.bell svg{width:21px;height:21px}
+.bell .dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#1d2530;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+.push{display:flex;gap:10px;align-items:center;padding:10px 8px 10px 16px;background:var(--slate-deep);color:var(--paper);font-size:14.5px;border-bottom:2px solid var(--gold)}
+.push>svg{width:20px;height:20px;color:var(--gold-soft);flex:none}
+.push p{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.push button{border:0;background:none;color:var(--gold-soft);font-weight:500;min-height:40px;min-width:40px;display:grid;place-items:center;border-radius:10px}
+.push button svg{width:18px;height:18px}
+.news .link{border:0;background:none;padding:8px 0 0;color:var(--gold-deep);font-weight:500;min-height:36px}
+.news.urgent{background:var(--slate-deep);border-color:var(--slate-deep);border-left-color:var(--gold)}
+.news.urgent p,.news.urgent .meta{color:var(--paper)}
+.news.urgent .meta svg,.news.urgent .link{color:var(--gold-soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tan-light);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px;font-weight:500;color:var(--slate-deep);min-height:42px}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(47,62,77,.22)}
+.qchips{display:flex;gap:8px;flex-wrap:wrap}
+.qchips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;color:var(--slate-deep);min-height:36px}
+.lock{border-radius:16px;background:linear-gradient(160deg,var(--slate),var(--slate-deep));padding:14px;color:#fff}
+.lock .lk{font-size:13px;color:#cfd7df;margin-bottom:8px}
+.lock .n{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.lock .ic{flex:none;width:32px;height:32px;border-radius:8px;background:var(--gold);color:#1d2530;display:grid;place-items:center;font:600 12px/1 var(--display)}
+.lock b{font-weight:600;font-size:14px}
+.lock p{font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
+#updBody{padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+.upd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ui{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.ui .meta{display:flex;align-items:center;gap:10px;font-size:13px}
+.ui.urg p{font-weight:500}
+
 /* Dialogs */
 dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(100%,440px);max-height:92%;margin:auto auto 0;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(32,42,52,.55)}
@@ -250,13 +284,16 @@ dialog::backdrop{background:rgba(32,42,52,.55)}
 <script>
 /* ---------- Sample data (replace with the real details) ---------- */
 const DAYS=[{d:'Mon',n:22,full:'Monday, February 22'},{d:'Tue',n:23,full:'Tuesday, February 23'},{d:'Wed',n:24,full:'Wednesday, February 24'},{d:'Thu',n:25,full:'Thursday, February 25'},{d:'Fri',n:26,full:'Friday, February 26'},{d:'Sat',n:27,full:'Saturday, February 27'},{d:'Sun',n:28,full:'Sunday, February 28'}];
+const QN=[['Meet at the pool','Meet at the pool deck at 2:00 PM.'],['Dinner indoors','Dinner is moving indoors because of the weather.'],['Shuttle leaving','The shuttle leaves in 15 minutes from the lobby.'],['Group photo','Group photo on the garden lawn in 30 minutes.']];
+const QE=[['Pool party','Pool deck'],['Sunset toast','Beach'],['Group photo','Garden lawn']];
 const NOW={day:2,min:11*60};              /* preview clock: Wednesday 11:00 AM */
 const WHO={all:'Everyone',party:'Wedding party',opt:'Optional'};
 const H=(h,m=0)=>h*60+m;
 
 function seedState(){
   return {
-    tab:'home',day:2,host:false,filter:'all',nextId:100,
+    tab:'home',day:2,host:false,filter:'all',nextId:100,seenId:2,pushOff:0,mode:'note',
+    draft:{text:'',title:'',place:'',time:'12:00',now:true,urgent:false,push:true},
     events:[
       {id:1,day:0,t:H(15),title:'Check-in and welcome drinks',place:'Lobby terrace',who:'all',note:'Your room key and welcome bag are at the front desk.'},
       {id:2,day:0,t:H(18,30),title:'Dinner on your own',place:'Resort restaurants',who:'all',note:'Ask the front desk for the group reservation list.'},
@@ -353,7 +390,7 @@ function renderHome(){
   </div>
   <p class="sample" style="text-align:center;margin-top:-6px">Sample venue and week. Preview clock set to Wednesday, February 24, 11:00 AM.</p>
   ${left>=0?`<div class="count"><img src="img/hands.jpg" alt=""><div class="c-in"><b>${left===0?'Today':left}</b><span>${left===0?'is the wedding day':left===1?'day to go':'days to go'}</span></div></div>`:''}
-  ${news?`<div class="news"><div class="meta">${icon('horn')}<span>From Sam and David</span><span>${esc(news.at)}</span></div><p>${esc(news.text)}</p></div>`:''}
+  ${news?`<div class="news ${news.urgent?'urgent':''}"><div class="meta">${icon('horn')}<span>From Sam and David</span><span>${esc(news.at)}</span></div><p>${esc(news.text)}</p><button class="link" data-a="updates">All updates</button></div>`:''}
   <div class="card">
     <div class="sect-head" style="margin-bottom:12px"><h3>Up next</h3><button data-a="tab" data-v="schedule">Full schedule</button></div>
     ${nx?`<div class="next"><div class="time">${parts(nx.t).t}<small>${parts(nx.t).ap}${nx.changed?' (new)':''}</small></div><div style="min-width:0"><h3>${esc(nx.title)}</h3><div class="place">${icon('pin')}${esc(nx.place)}</div>${nx.changed?`<p style="margin-top:8px"><span class="pill gold">Updated</span></p>`:''}</div></div>
@@ -435,6 +472,7 @@ function renderInfo(){
     <p>Wedding coordinator, Sample Name</p><p class="muted">+1 555 0100 or help@example.com</p></div>`;
 }
 function renderHost(){
+  const d=S.draft;
   const ok=S.photos.filter(p=>p.status==='ok').length,pend=S.photos.filter(p=>p.status==='pending'&&!p.mine);
   $('#v-host').innerHTML=`
   <div><h2>Host controls</h2><p class="lead">Only the hosts see this tab.</p></div>
@@ -443,11 +481,21 @@ function renderHost(){
     <div class="stat"><b>${ok}</b><span>photos on the wall</span></div>
     <div class="stat"><b>${pend.length}</b><span>waiting for review</span></div>
   </div>
-  <div class="card" style="display:flex;flex-direction:column;gap:12px">
-    <h3>Post an update</h3>
-    <label class="f" for="postText">Message to every guest<textarea class="in" id="postText" placeholder="Example: Dinner is moving inside because of the wind."></textarea></label>
-    <label class="check" for="postPin"><input type="checkbox" id="postPin" checked>Pin to the top of the home screen</label>
-    <button class="btn" data-a="send">${icon('horn')}Send update</button>
+  <div class="card compose" style="display:flex;flex-direction:column;gap:12px">
+    <h3>Send to everyone</h3>
+    <div class="seg" role="group" aria-label="What are you sending">
+      <button data-a="mode" data-m="note" aria-pressed="${S.mode==='note'}">Announcement</button>
+      <button data-a="mode" data-m="event" aria-pressed="${S.mode==='event'}">Impromptu event</button>
+    </div>
+    <div class="qchips" role="group" aria-label="Quick ideas">${(S.mode==='note'?QN:QE).map((q,i)=>`<button data-a="chip" data-i="${i}">${esc(q[0])}</button>`).join('')}</div>
+    ${S.mode==='note'?`<label class="f" for="postText">Message<textarea class="in" id="postText" placeholder="Example: Dinner is moving inside because of the wind.">${esc(d.text)}</textarea></label>`:`<label class="f" for="imTitle">What<input class="in" id="imTitle" value="${esc(d.title)}" placeholder="Example: Sunset toast"></label>
+    <label class="f" for="imPlace">Where<input class="in" id="imPlace" value="${esc(d.place)}" placeholder="Example: Beach"></label>
+    <label class="check" for="imNow"><input type="checkbox" id="imNow" ${d.now?'checked':''}>Starting now</label>
+    <label class="f" for="imTime">Start time<input class="in" id="imTime" type="time" value="${esc(d.time)}" ${d.now?'disabled':''}></label>`}
+    <label class="check" for="postUrgent"><input type="checkbox" id="postUrgent" ${d.urgent?'checked':''}>Mark as urgent</label>
+    <label class="check" for="postPush"><input type="checkbox" id="postPush" ${d.push?'checked':''}>Send a phone notification</label>
+    <div class="lock"><p class="lk">What guests see on their phone</p><div class="n"><span class="ic">S&amp;D</span><div><b>Sam &amp; David</b><p id="lockTxt">${esc(previewText())}</p></div></div></div>
+    <button class="btn gold" data-a="send">${icon('horn')}Send to everyone</button>
   </div>
   <div class="card">
     <h3 style="margin-bottom:12px">Photos to review</h3>
@@ -461,10 +509,11 @@ function renderHost(){
 }
 function render(){
   $('#roleBtn').setAttribute('aria-pressed',S.host);
-  $('#roleTxt').textContent=S.host?'Host view':'Guest view';
+  $('#roleTxt').textContent=S.host?'Host':'Guest';
+  $('#roleBtn').setAttribute('aria-label',S.host?'Host view on. Switch to guest view':'Guest view. Switch to host view');
   $('#hostbar').hidden=!S.host;
   if(!S.host&&S.tab==='host')S.tab='home';
-  renderTabs();renderHome();renderSchedule();renderPhotos();renderInfo();
+  renderChrome();renderTabs();renderHome();renderSchedule();renderPhotos();renderInfo();
   if(S.host)renderHost();else $('#v-host').innerHTML='';
   ['home','schedule','photos','info','host'].forEach(k=>$('#v-'+k).hidden=(k!==S.tab));
 }
@@ -514,6 +563,44 @@ function openPhoto(id){
   $('#lightbox').showModal();
 }
 
+function previewText(){
+  const d=S.draft;
+  if(S.mode==='note')return d.text.trim()||'Your message appears here.';
+  const w=d.title.trim()||'Your event',p=d.place.trim();
+  return w+(p?' at '+p:'')+', '+(d.now?'starting now':'at '+(d.time?fmt(fromInput(d.time)):''))+'.';
+}
+function updatePreview(){const el=$('#lockTxt');if(el)el.textContent=previewText()}
+function renderChrome(){
+  const unread=S.news.filter(n=>n.id>S.seenId).length,l=S.news[0];
+  const dot=$('#bellDot');dot.hidden=!unread||S.host;dot.textContent=unread;
+  $('#push').hidden=!(!S.host&&l&&l.id>S.seenId&&l.push!==false&&S.pushOff<l.id);
+  if(l)$('#pushTxt').textContent=l.text;
+}
+function openUpdates(){
+  S.seenId=Math.max(S.seenId,...S.news.map(n=>n.id));renderChrome();
+  $('#updBody').innerHTML=`<div class="upd-h"><h3>Updates</h3><button class="btn small ghost" data-a="closeUpd" aria-label="Close">${icon('x')}</button></div>`+
+  (S.news.length?S.news.map(n=>`<div class="ui ${n.urgent?'urg':''}"><div class="meta">${n.urgent?'<span class="pill slate">Urgent</span>':n.kind==='event'?'<span class="pill gold">New event</span>':'<span class="pill">Update</span>'}<span class="muted">${esc(n.at)}</span></div><p>${esc(n.text)}</p></div>`).join(''):'<p class="muted">No updates yet.</p>');
+  $('#updates').showModal();
+}
+function sendNow(){
+  const d=S.draft;let text,kind='update';
+  if(S.mode==='note'){
+    if(!d.text.trim()){toast('Write a message first.');$('#postText')?.focus();return}
+    text=d.text.trim();
+  }else{
+    if(!d.title.trim()||!d.place.trim()){toast('Add what and where first.');return}
+    const t=d.now?NOW.min:fromInput(d.time||'12:00');
+    S.events.push({id:S.nextId++,day:NOW.day,t,title:d.title.trim(),place:d.place.trim(),who:'all',note:'Added by Sam and David.',changed:true,isNew:true});
+    text=previewText();kind='event';
+  }
+  S.news.forEach(n=>n.pin=false);
+  S.news.unshift({id:S.nextId++,text,at:'Just now',pin:true,urgent:d.urgent,kind,push:d.push});
+  const pushed=d.push;
+  S.draft={text:'',title:'',place:'',time:'12:00',now:true,urgent:false,push:true};
+  render();
+  toast(pushed?'Sent with a phone notification. Switch to Guest to see what guests get.':'Sent. Guests will see it in their updates.');
+}
+
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
@@ -531,13 +618,12 @@ document.addEventListener('click',e=>{
   else if(a==='star'){const p=S.photos.find(x=>x.id===id);p.show=!p.show;if(b.dataset.close)$('#lightbox').close();render();toast(p.show?'Added to the showcase.':'Removed from the showcase.')}
   else if(a==='approve'){S.photos.find(x=>x.id===id).status='ok';render();toast('Photo approved.')}
   else if(a==='hide'){S.photos.find(x=>x.id===id).status='hidden';render();toast('Photo hidden.')}
-  else if(a==='send'){
-    const t=$('#postText').value.trim();
-    if(!t){toast('Write a message first.');$('#postText').focus();return}
-    if($('#postPin').checked)S.news.forEach(n=>n.pin=false);
-    S.news.unshift({id:S.nextId++,text:t,at:'Just now',pin:$('#postPin').checked});
-    render();toast('Update sent to all guests.');
-  }
+  else if(a==='send')sendNow();
+  else if(a==='mode'){S.mode=b.dataset.m;renderHost()}
+  else if(a==='chip'){const q=(S.mode==='note'?QN:QE)[+b.dataset.i];if(S.mode==='note')S.draft.text=q[1];else{S.draft.title=q[0];S.draft.place=q[1]}renderHost()}
+  else if(a==='updates'||a==='viewUpd')openUpdates();
+  else if(a==='closeUpd')$('#updates').close();
+  else if(a==='dismissPush'){S.pushOff=S.news[0].id;renderChrome()}
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='fileIn'){
@@ -547,8 +633,16 @@ document.addEventListener('change',e=>{
     });
     if(files.length){render();toast(S.host?'Photos added.':'Thanks! The couple will approve your photos shortly.')}
   }else if(e.target.dataset?.a==='idea'){S.ideas[+e.target.dataset.i].on=e.target.checked}
+  else if(e.target.id==='postUrgent')S.draft.urgent=e.target.checked;
+  else if(e.target.id==='postPush')S.draft.push=e.target.checked;
+  else if(e.target.id==='imNow'){S.draft.now=e.target.checked;renderHost();updatePreview()}
 });
-['sheet','lightbox'].forEach(id=>$('#'+id).addEventListener('click',e=>{if(e.target.id===id)e.target.close()}));
+document.addEventListener('input',e=>{
+  const id=e.target.id,d=S.draft;
+  if(id==='postText')d.text=e.target.value;else if(id==='imTitle')d.title=e.target.value;else if(id==='imPlace')d.place=e.target.value;else if(id==='imTime')d.time=e.target.value;else return;
+  updatePreview();
+});
+['sheet','lightbox','updates'].forEach(id=>$('#'+id).addEventListener('click',e=>{if(e.target.id===id)e.target.close()}));
 
 /* ---------- Boot (keeps edits when the page reloads) ---------- */
 function start(saved){
