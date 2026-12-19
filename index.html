@@ -40,6 +40,7 @@ button{cursor:pointer}
   <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10zM17 9.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -73,12 +74,16 @@ button{cursor:pointer}
   </style>
   <header class="top">
     <div class="mono" aria-hidden="true">S&amp;D</div>
-    <h1>Sam &amp; David<small>Mexico, February 27, 2027</small></h1>
+    <h1>Sam &amp; David<small>Riviera Maya, February 27, 2027</small></h1>
     <button class="bell" id="bellBtn" data-a="updates" aria-label="Updates from Sam and David"><svg aria-hidden="true"><use href="#i-bell"/></svg><span class="dot" id="bellDot" hidden></span></button>
     <button class="role" id="roleBtn" data-a="host" aria-pressed="false"><i></i><span id="roleTxt">Guest</span></button>
   </header>
   <div class="hostbar" id="hostbar" hidden>Host view. You can edit the schedule, post updates and review photos.</div>
-  <div class="push" id="push" role="status" hidden><svg aria-hidden="true"><use href="#i-horn"/></svg><p id="pushTxt"></p><button data-a="viewUpd">View</button><button data-a="dismissPush" aria-label="Dismiss notification"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <button class="ann" id="ann" data-a="updates" aria-label="Open updates from Sam and David" hidden>
+    <svg aria-hidden="true"><use href="#i-horn"/></svg>
+    <span class="ab"><span class="am"><b class="newp" id="annNew" hidden>New</b><span id="annAt"></span></span><span class="at" id="annTxt"></span></span>
+    <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+  </button>
   <main id="main">
     <section class="view" id="v-home"></section>
     <section class="view" id="v-schedule" hidden></section>
@@ -137,10 +142,6 @@ p{margin:0}
 .hero .when{margin-top:12px;color:var(--gold-soft);font-size:15px}
 .hero .where{margin-top:2px;color:#cfd7df;font-size:14px}
 .hero .sample{margin-top:14px;color:#aab7c3}
-.news{border-left:4px solid var(--gold);background:#fff;border-radius:4px 16px 16px 4px;padding:14px 16px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.news .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:4px}
-.news .meta svg{width:18px;height:18px;color:var(--gold-deep)}
-.news p{font-size:16.5px;font-weight:500;color:var(--slate-deep)}
 .next{display:flex;gap:14px;align-items:flex-start}
 .next .time{flex:none;width:76px;font:600 22px/1.05 var(--display);color:var(--slate-deep)}
 .next .time small{display:block;font:400 12.5px/1.3 var(--body);color:var(--muted);margin-top:3px}
@@ -239,19 +240,21 @@ textarea.in{min-height:92px;resize:vertical}
 .idea b{font-weight:500;color:var(--slate-deep);display:block}
 .idea span{font-size:14px;color:var(--muted)}
 
-/* Updates, push banner, composer */
+/* Announcement banner, updates, composer */
+.ann{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--gold);background:var(--gold-soft);color:var(--slate-deep);padding:10px 12px 10px 16px;min-height:56px}
+.ann>svg:first-child{width:22px;height:22px;flex:none;color:var(--gold-deep)}
+.ann .chev{width:18px;height:18px;flex:none;color:var(--slate)}
+.ann .ab{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ann .am{font-size:12.5px;color:var(--slate)}
+.ann .at{font-weight:500;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ann .newp{background:var(--slate-deep);color:var(--gold-soft);border-radius:999px;padding:0 8px;font-size:12px;font-weight:600;margin-right:6px}
+.ann.urgent{background:var(--slate-deep);color:var(--paper);border-bottom-color:var(--gold)}
+.ann.urgent .am,.ann.urgent .chev{color:#cfd7df}
+.ann.urgent>svg:first-child{color:var(--gold-soft)}
+.ann.urgent .newp{background:var(--gold);color:#1d2530}
 .bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--slate-deep);flex:none}
 .bell svg{width:21px;height:21px}
 .bell .dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#1d2530;font-size:11px;font-weight:600;display:grid;place-items:center;padding:0 4px}
-.push{display:flex;gap:10px;align-items:center;padding:10px 8px 10px 16px;background:var(--slate-deep);color:var(--paper);font-size:14.5px;border-bottom:2px solid var(--gold)}
-.push>svg{width:20px;height:20px;color:var(--gold-soft);flex:none}
-.push p{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.push button{border:0;background:none;color:var(--gold-soft);font-weight:500;min-height:40px;min-width:40px;display:grid;place-items:center;border-radius:10px}
-.push button svg{width:18px;height:18px}
-.news .link{border:0;background:none;padding:8px 0 0;color:var(--gold-deep);font-weight:500;min-height:36px}
-.news.urgent{background:var(--slate-deep);border-color:var(--slate-deep);border-left-color:var(--gold)}
-.news.urgent p,.news.urgent .meta{color:var(--paper)}
-.news.urgent .meta svg,.news.urgent .link{color:var(--gold-soft)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--tan-light);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;border-radius:9px;padding:8px;font-weight:500;color:var(--slate-deep);min-height:42px}
 .seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(47,62,77,.22)}
@@ -268,6 +271,15 @@ textarea.in{min-height:92px;resize:vertical}
 .ui{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .ui .meta{display:flex;align-items:center;gap:10px;font-size:13px}
 .ui.urg p{font-weight:500}
+
+.vh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
+a.ext{color:var(--gold-deep);font-weight:500}
+.mapph{border:1.5px dashed var(--gold);background:#FFFBF0;border-radius:14px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:var(--muted)}
+.mapph svg{width:28px;height:28px;color:var(--gold-deep)}
+.mapbtn{border:0;padding:0;background:none;display:block;width:100%;border-radius:12px;overflow:hidden}
+.mapbtn img{width:100%;display:block}
+.mapview{overflow:auto;max-height:70vh;background:var(--tan-light)}
+.mapview img{width:220%;max-width:none;display:block}
 
 /* Dialogs */
 dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(100%,440px);max-height:92%;margin:auto auto 0;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
@@ -345,6 +357,7 @@ function seedState(){
   };
 }
 let S=seedState();
+S.map=null;   /* map image added in this visit; blob URLs cannot be saved */
 const blobPhotos=[];   /* uploaded in this visit; blob URLs cannot be saved */
 
 /* ---------- Helpers ---------- */
@@ -373,7 +386,6 @@ function renderTabs(){
   $('#tabs').innerHTML=items.map(([k,i,l])=>`<button class="tab" data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${icon(i)}<span>${l}</span>${k==='host'&&pend?`<span class="badge">${pend}</span>`:''}</button>`).join('');
 }
 function renderHome(){
-  const news=S.news.find(n=>n.pin)||S.news[0];
   const todays=S.events.filter(e=>e.day===NOW.day&&e.t>=NOW.min).sort((a,b)=>a.t-b.t);
   const nx=todays[0],rest=todays.slice(1,4);
   const tgt=new Date(2027,1,27),t0=new Date();t0.setHours(0,0,0,0);
@@ -385,12 +397,11 @@ function renderHome(){
     <div class="inner">
       <p class="when" style="margin:0 0 8px">February 27, 2027</p>
       <h2>Sam <em>&amp;</em> David</h2>
-      <p class="where">Sample Resort, Mexico</p>
+      <p class="where">Iberostar Selection Paraíso Maya</p>
     </div>
   </div>
-  <p class="sample" style="text-align:center;margin-top:-6px">Sample venue and week. Preview clock set to Wednesday, February 24, 11:00 AM.</p>
+  <p class="sample" style="text-align:center;margin-top:-6px">Schedule details and spots are samples. Preview clock set to Wednesday, February 24, 11:00 AM.</p>
   ${left>=0?`<div class="count"><img src="img/hands.jpg" alt=""><div class="c-in"><b>${left===0?'Today':left}</b><span>${left===0?'is the wedding day':left===1?'day to go':'days to go'}</span></div></div>`:''}
-  ${news?`<div class="news ${news.urgent?'urgent':''}"><div class="meta">${icon('horn')}<span>From Sam and David</span><span>${esc(news.at)}</span></div><p>${esc(news.text)}</p><button class="link" data-a="updates">All updates</button></div>`:''}
   <div class="card">
     <div class="sect-head" style="margin-bottom:12px"><h3>Up next</h3><button data-a="tab" data-v="schedule">Full schedule</button></div>
     ${nx?`<div class="next"><div class="time">${parts(nx.t).t}<small>${parts(nx.t).ap}${nx.changed?' (new)':''}</small></div><div style="min-width:0"><h3>${esc(nx.title)}</h3><div class="place">${icon('pin')}${esc(nx.place)}</div>${nx.changed?`<p style="margin-top:8px"><span class="pill gold">Updated</span></p>`:''}</div></div>
@@ -452,8 +463,11 @@ function renderInfo(){
   $('#v-info').innerHTML=`
   <div><h2>Good to know</h2><p class="lead">Everything you need for the week, in one place.</p></div>
   <div class="card"><h3 style="margin-bottom:10px">Where to be</h3>
-    <p><b style="font-weight:500">Sample Resort</b><br><span class="muted">Sample address, Mexico</span></p>
-    <p class="sample" style="margin-top:8px">Maps link and airport directions go here.</p></div>
+    <p><b style="font-weight:500">Iberostar Selection Paraíso Maya Suites</b><br><span class="muted">Carretera Chetumal Puerto Juárez Km. 309, Playa Paraíso, Riviera Maya, Quintana Roo 77710</span></p>
+    <p class="muted" style="margin-top:8px">Hotel check-in 3:00 PM. Check-out 12:00 PM.</p>
+    <p style="margin-top:10px"><a class="ext" href="https://www.iberostar.com/en/hotels/riviera-maya/iberostar-selection-paraiso-maya/" target="_blank" rel="noopener">Resort website</a></p></div>
+  <div class="card"><div class="sect-head" style="margin-bottom:10px"><h3>Resort map</h3>${S.host?`<label class="btn small ghost" for="mapIn">${S.map?'Replace map':'Add map'}</label><input id="mapIn" type="file" accept="image/*" class="vh">`:''}</div>
+    ${S.map?`<button class="mapbtn" data-a="map"><img src="${S.map}" alt="Resort map"></button><p class="sample" style="margin-top:6px">Tap the map to enlarge it.</p>`:`<div class="mapph">${icon('pin')}<p>The resort map will be here. Sam is getting it.</p></div>`}</div>
   <div class="card"><h3 style="margin-bottom:12px">What to wear</h3>
     <div class="dress">
       <div><span>Welcome reception</span><span>Light linen</span></div>
@@ -463,7 +477,7 @@ function renderInfo(){
     </div></div>
   <div style="display:flex;flex-direction:column;gap:10px">
     <details><summary>What do I need to travel to Mexico?</summary><p>Bring a valid passport. Check your country's current entry rules before you book. Details for your airline and arrival forms can be posted here.</p></details>
-    <details><summary>How do I get to the resort?</summary><p>Fly into Sample City airport. A shuttle runs every 30 minutes from 10 AM to 8 PM on Monday. Ride times will be posted here.</p></details>
+    <details><summary>How do I get to the resort?</summary><p>Airport and transfer details will be posted here. If a shuttle is arranged, pickup times will be listed by day.</p></details>
     <details><summary>Can I bring a plus-one?</summary><p>Only if your invitation says so. Questions go to the coordinator below.</p></details>
     <details><summary>Will there be activities for kids?</summary><p>Kids are welcome at the pool and beach events. A sitter list is at the front desk.</p></details>
     <details><summary>What if it rains?</summary><p>We will post any indoor plans in the updates on the home screen.</p></details>
@@ -573,8 +587,8 @@ function updatePreview(){const el=$('#lockTxt');if(el)el.textContent=previewText
 function renderChrome(){
   const unread=S.news.filter(n=>n.id>S.seenId).length,l=S.news[0];
   const dot=$('#bellDot');dot.hidden=!unread||S.host;dot.textContent=unread;
-  $('#push').hidden=!(!S.host&&l&&l.id>S.seenId&&l.push!==false&&S.pushOff<l.id);
-  if(l)$('#pushTxt').textContent=l.text;
+  const a=$('#ann');a.hidden=!l;
+  if(l){a.classList.toggle('urgent',!!l.urgent);$('#annTxt').textContent=l.text;$('#annAt').textContent='From Sam and David, '+l.at;$('#annNew').hidden=!(l.id>S.seenId&&l.push!==false&&!S.host)}
 }
 function openUpdates(){
   S.seenId=Math.max(S.seenId,...S.news.map(n=>n.id));renderChrome();
@@ -621,12 +635,13 @@ document.addEventListener('click',e=>{
   else if(a==='send')sendNow();
   else if(a==='mode'){S.mode=b.dataset.m;renderHost()}
   else if(a==='chip'){const q=(S.mode==='note'?QN:QE)[+b.dataset.i];if(S.mode==='note')S.draft.text=q[1];else{S.draft.title=q[0];S.draft.place=q[1]}renderHost()}
-  else if(a==='updates'||a==='viewUpd')openUpdates();
+  else if(a==='updates')openUpdates();
+  else if(a==='map'){$('#lbBody').innerHTML=`<div class="mapview"><img src="${S.map}" alt="Resort map, scroll to explore"></div><div class="meta"><p class="sample">Drag to move around the map.</p><div class="row"><button class="btn small ghost" data-a="closeLb">Close</button></div></div>`;$('#lightbox').showModal()}
   else if(a==='closeUpd')$('#updates').close();
-  else if(a==='dismissPush'){S.pushOff=S.news[0].id;renderChrome()}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='fileIn'){
+  if(e.target.id==='mapIn'){const f=e.target.files[0];if(f){S.map=URL.createObjectURL(f);renderInfo();toast('Map added.')}}
+  else if(e.target.id==='fileIn'){
     const files=[...e.target.files];
     files.forEach(f=>{
       S.photos.push({id:S.nextId++,src:URL.createObjectURL(f),w:300,h:300,by:'You',cap:f.name.replace(/\.[^.]+$/,'')||'New photo',day:S.day,status:S.host?'ok':'pending',show:false,mine:true});
@@ -652,7 +667,7 @@ function start(saved){
   }
   render();
 }
-window.claude?.hot?.snapshot(()=>({...S,photos:S.photos.filter(p=>!String(p.src||'').startsWith('blob:'))}));
+window.claude?.hot?.snapshot(()=>({...S,map:null,photos:S.photos.filter(p=>!String(p.src||'').startsWith('blob:'))}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
 </body>
