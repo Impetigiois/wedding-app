@@ -283,6 +283,8 @@ a.ext{color:var(--gold-deep);font-weight:500}
 .mapview{overflow:auto;max-height:70vh;background:var(--tan-light)}
 .mapview img{width:220%;max-width:none;display:block}
 
+.livemap{width:100%;height:340px;border:0;border-radius:12px;display:block;background:var(--tan-light)}
+
 /* Dialogs */
 dialog{border:0;padding:0;background:#fff;color:var(--ink);width:min(100%,440px);max-height:92%;margin:auto auto 0;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(32,42,52,.55)}
@@ -439,15 +441,19 @@ function renderSchedule(){
     </li>`).join('')}</ol>`:`<div class="empty card">No events yet for this day.</div>`}`;
 }
 function renderMap(){
+  const live=/github\.io$|^localhost$|^127\./.test(location.hostname);
   $('#v-map').innerHTML=`
   <div><h2>Resort map</h2><p class="lead">Find your way around Iberostar Selection Paraíso Maya.</p></div>
   <div class="card">
-    <div class="sect-head" style="margin-bottom:10px"><h3>Map</h3>${S.host?`<label class="btn small ghost" for="mapIn">${S.map?'Replace map':'Add map'}</label><input id="mapIn" type="file" accept="image/*" class="vh">`:''}</div>
-    ${S.map?`<button class="mapbtn" data-a="map" aria-label="Enlarge the resort map"><img src="${S.map}" alt="Resort map"></button><p class="sample" style="margin-top:6px">Tap the map to enlarge it.</p>`:`<div class="mapph">${icon('pin')}<p>The resort map will be here. Sam is getting it.</p></div>`}
+    <h3 style="margin-bottom:10px">Live map</h3>
+    ${live?`<iframe class="livemap" title="Map of Iberostar Selection Paraíso Maya" src="https://www.google.com/maps?q=Iberostar+Selection+Paraiso+Maya+Suites&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`:`<div class="mapph">${icon('pin')}<p>The live map appears when the app is on its website. In this preview, use the link below.</p></div>`}
+    <p class="muted" style="margin-top:10px">Carretera Chetumal Puerto Juárez Km. 309, Playa Paraíso, Riviera Maya, Quintana Roo 77710</p>
+    <p style="margin-top:6px"><a class="ext" href="https://www.google.com/maps/search/?api=1&amp;query=Iberostar+Selection+Paraiso+Maya+Suites" target="_blank" rel="noopener">Open in Google Maps for directions</a></p>
   </div>
-  <div class="card"><h3 style="margin-bottom:6px">Directions</h3>
-    <p class="muted">Carretera Chetumal Puerto Juárez Km. 309, Playa Paraíso, Riviera Maya, Quintana Roo 77710</p>
-    <p style="margin-top:10px"><a class="ext" href="https://www.google.com/maps/search/?api=1&amp;query=Iberostar+Selection+Paraiso+Maya+Suites" target="_blank" rel="noopener">Open in Google Maps</a></p></div>
+  <div class="card">
+    <div class="sect-head" style="margin-bottom:10px"><h3>Resort site plan</h3>${S.host?`<label class="btn small ghost" for="mapIn">${S.map?'Replace map':'Add map'}</label><input id="mapIn" type="file" accept="image/*" class="vh">`:''}</div>
+    ${S.map?`<button class="mapbtn" data-a="map" aria-label="Enlarge the resort site plan"><img src="${S.map}" alt="Resort site plan"></button><p class="sample" style="margin-top:6px">Tap the map to enlarge it.</p>`:`<div class="mapph">${icon('pin')}<p>The resort's site plan will be here. Sam is getting it.</p></div>`}
+  </div>
   <div class="card"><h3 style="margin-bottom:12px">Places around the resort</h3>
     <div class="dress">
       <div><span>Ceremony</span><span>Spot to be added</span></div>
