@@ -41,6 +41,7 @@ button{cursor:pointer}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -87,6 +88,7 @@ button{cursor:pointer}
   <main id="main">
     <section class="view" id="v-home"></section>
     <section class="view" id="v-schedule" hidden></section>
+    <section class="view" id="v-map" hidden></section>
     <section class="view" id="v-photos" hidden></section>
     <section class="view" id="v-info" hidden></section>
     <section class="view" id="v-host" hidden></section>
@@ -381,7 +383,7 @@ const approved=()=>S.photos.filter(p=>p.status==='ok'||(p.mine&&p.status==='pend
 /* ---------- Views ---------- */
 function renderTabs(){
   const pend=S.photos.filter(p=>p.status==='pending'&&!p.mine).length;
-  const items=[['home','home','Home'],['schedule','cal','Schedule'],['photos','cam','Photos'],['info','info','Info']];
+  const items=[['home','home','Home'],['schedule','cal','Schedule'],['map','map','Map'],['photos','cam','Photos'],['info','info','Info']];
   if(S.host)items.push(['host','host','Host']);
   $('#tabs').innerHTML=items.map(([k,i,l])=>`<button class="tab" data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${icon(i)}<span>${l}</span>${k==='host'&&pend?`<span class="badge">${pend}</span>`:''}</button>`).join('');
 }
@@ -436,6 +438,25 @@ function renderSchedule(){
       </div>
     </li>`).join('')}</ol>`:`<div class="empty card">No events yet for this day.</div>`}`;
 }
+function renderMap(){
+  $('#v-map').innerHTML=`
+  <div><h2>Resort map</h2><p class="lead">Find your way around Iberostar Selection Paraíso Maya.</p></div>
+  <div class="card">
+    <div class="sect-head" style="margin-bottom:10px"><h3>Map</h3>${S.host?`<label class="btn small ghost" for="mapIn">${S.map?'Replace map':'Add map'}</label><input id="mapIn" type="file" accept="image/*" class="vh">`:''}</div>
+    ${S.map?`<button class="mapbtn" data-a="map" aria-label="Enlarge the resort map"><img src="${S.map}" alt="Resort map"></button><p class="sample" style="margin-top:6px">Tap the map to enlarge it.</p>`:`<div class="mapph">${icon('pin')}<p>The resort map will be here. Sam is getting it.</p></div>`}
+  </div>
+  <div class="card"><h3 style="margin-bottom:6px">Directions</h3>
+    <p class="muted">Carretera Chetumal Puerto Juárez Km. 309, Playa Paraíso, Riviera Maya, Quintana Roo 77710</p>
+    <p style="margin-top:10px"><a class="ext" href="https://www.google.com/maps/search/?api=1&amp;query=Iberostar+Selection+Paraiso+Maya+Suites" target="_blank" rel="noopener">Open in Google Maps</a></p></div>
+  <div class="card"><h3 style="margin-bottom:12px">Places around the resort</h3>
+    <div class="dress">
+      <div><span>Ceremony</span><span>Spot to be added</span></div>
+      <div><span>Reception</span><span>Spot to be added</span></div>
+      <div><span>Playa Paraíso beach</span><span>Beachfront</span></div>
+      <div><span>Wave pool and Las Olas bar</span><span>Pool area</span></div>
+      <div><span>Kukulkán bar</span><span>Lobby</span></div>
+    </div></div>`;
+}
 function renderPhotos(){
   const all=approved(),show=S.photos.filter(p=>p.status==='ok'&&p.show);
   let list=all;
@@ -466,8 +487,6 @@ function renderInfo(){
     <p><b style="font-weight:500">Iberostar Selection Paraíso Maya Suites</b><br><span class="muted">Carretera Chetumal Puerto Juárez Km. 309, Playa Paraíso, Riviera Maya, Quintana Roo 77710</span></p>
     <p class="muted" style="margin-top:8px">Hotel check-in 3:00 PM. Check-out 12:00 PM.</p>
     <p style="margin-top:10px"><a class="ext" href="https://www.iberostar.com/en/hotels/riviera-maya/iberostar-selection-paraiso-maya/" target="_blank" rel="noopener">Resort website</a></p></div>
-  <div class="card"><div class="sect-head" style="margin-bottom:10px"><h3>Resort map</h3>${S.host?`<label class="btn small ghost" for="mapIn">${S.map?'Replace map':'Add map'}</label><input id="mapIn" type="file" accept="image/*" class="vh">`:''}</div>
-    ${S.map?`<button class="mapbtn" data-a="map"><img src="${S.map}" alt="Resort map"></button><p class="sample" style="margin-top:6px">Tap the map to enlarge it.</p>`:`<div class="mapph">${icon('pin')}<p>The resort map will be here. Sam is getting it.</p></div>`}</div>
   <div class="card"><h3 style="margin-bottom:12px">What to wear</h3>
     <div class="dress">
       <div><span>Welcome reception</span><span>Light linen</span></div>
@@ -527,9 +546,9 @@ function render(){
   $('#roleBtn').setAttribute('aria-label',S.host?'Host view on. Switch to guest view':'Guest view. Switch to host view');
   $('#hostbar').hidden=!S.host;
   if(!S.host&&S.tab==='host')S.tab='home';
-  renderChrome();renderTabs();renderHome();renderSchedule();renderPhotos();renderInfo();
+  renderChrome();renderTabs();renderHome();renderSchedule();renderMap();renderPhotos();renderInfo();
   if(S.host)renderHost();else $('#v-host').innerHTML='';
-  ['home','schedule','photos','info','host'].forEach(k=>$('#v-'+k).hidden=(k!==S.tab));
+  ['home','schedule','map','photos','info','host'].forEach(k=>$('#v-'+k).hidden=(k!==S.tab));
 }
 function go(tab){S.tab=tab;render();$('#main').scrollTop=0}
 
@@ -640,7 +659,7 @@ document.addEventListener('click',e=>{
   else if(a==='closeUpd')$('#updates').close();
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='mapIn'){const f=e.target.files[0];if(f){S.map=URL.createObjectURL(f);renderInfo();toast('Map added.')}}
+  if(e.target.id==='mapIn'){const f=e.target.files[0];if(f){S.map=URL.createObjectURL(f);renderMap();toast('Map added.')}}
   else if(e.target.id==='fileIn'){
     const files=[...e.target.files];
     files.forEach(f=>{
